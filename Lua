@@ -1,0 +1,116 @@
+-- Ashish Hub: Settings + Fly + ESP + Camlock
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local FlyButton = Instance.new("TextButton")
+local CamlockButton = Instance.new("TextButton")
+local ESPButton = Instance.new("TextButton")
+local SpeedInput = Instance.new("TextBox") -- Speed set karne ke liye
+local FlySpeedInput = Instance.new("TextBox") -- Fly speed set karne ke liye
+
+ScreenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.Name = "AshishHub"
+
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.Position = UDim2.new(0.3, 0, 0.2, 0)
+MainFrame.Size = UDim2.new(0, 250, 0, 400)
+MainFrame.Active = true
+MainFrame.Draggable = true
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 15)
+
+-- Ashish Hub Title
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.Text = "ASHISH HUB"
+Title.TextColor3 = Color3.fromRGB(0, 255, 150)
+Title.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 22
+Instance.new("UICorner", Title).CornerRadius = UDim.new(0, 15)
+
+-- Settings Section
+local SetLabel = Instance.new("TextLabel", MainFrame)
+SetLabel.Text = "--- SETTINGS ---"
+SetLabel.Position = UDim2.new(0, 0, 0.15, 0)
+SetLabel.Size = UDim2.new(1, 0, 0, 20)
+SetLabel.BackgroundTransparency = 1
+SetLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+
+-- WalkSpeed Setter
+SpeedInput.Parent = MainFrame
+SpeedInput.PlaceholderText = "Set WalkSpeed (16-200)"
+SpeedInput.Position = UDim2.new(0.1, 0, 0.22, 0)
+SpeedInput.Size = UDim2.new(0.8, 0, 0, 35)
+SpeedInput.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+SpeedInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+Instance.new("UICorner", SpeedInput)
+
+-- FlySpeed Setter
+FlySpeedInput.Parent = MainFrame
+FlySpeedInput.PlaceholderText = "Set FlySpeed (50-500)"
+FlySpeedInput.Position = UDim2.new(0.1, 0, 0.33, 0)
+FlySpeedInput.Size = UDim2.new(0.8, 0, 0, 35)
+FlySpeedInput.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+FlySpeedInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+Instance.new("UICorner", FlySpeedInput)
+
+-- Feature Buttons (Fly, Cam, ESP)
+FlyButton.Parent = MainFrame
+FlyButton.Position = UDim2.new(0.1, 0, 0.45, 0)
+FlyButton.Size = UDim2.new(0.8, 0, 0, 40)
+FlyButton.Text = "Fly: OFF"
+FlyButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+FlyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+Instance.new("UICorner", FlyButton)
+
+-- Logic
+local lp = game.Players.LocalPlayer
+local flySpd = 50
+
+-- Speed Setter Logic
+SpeedInput.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        local val = tonumber(SpeedInput.Text)
+        if val then
+            lp.Character.Humanoid.WalkSpeed = val
+        end
+    end
+end)
+
+FlySpeedInput.FocusLost:Connect(function(enterPressed)
+    if enterPressed then
+        local val = tonumber(FlySpeedInput.Text)
+        if val then
+            flySpd = val
+        end
+    end
+end)
+
+-- Fly Toggle Logic (Updated with Custom Speed)
+local flying = false
+FlyButton.MouseButton1Click:Connect(function()
+    flying = not flying
+    FlyButton.Text = flying and "Fly: ON" or "Fly: OFF"
+    FlyButton.BackgroundColor3 = flying and Color3.fromRGB(255, 100, 0) or Color3.fromRGB(50, 50, 50)
+    
+    local char = lp.Character
+    local hrp = char:WaitForChild("HumanoidRootPart")
+    if flying then
+        local bv = Instance.new("BodyVelocity", hrp)
+        bv.Name = "AshishFly"
+        bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        spawn(function()
+            while flying do
+                task.wait()
+                bv.Velocity = workspace.CurrentCamera.CFrame.LookVector * flySpd
+                char.Humanoid.PlatformStand = true
+            end
+            bv:Destroy()
+            char.Humanoid.PlatformStand = false
+        end)
+    end
+end)
+
+-- (Yahan Camlock aur ESP ke buttons add kar sakte hain position shift karke)
+
